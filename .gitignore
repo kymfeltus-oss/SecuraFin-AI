@@ -18,3 +18,5 @@ node_modules/
 !.env.example
 
 commercial-backup-*/
+.vercel
+.env*
