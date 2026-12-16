@@ -152,8 +152,8 @@
       transform: translateY(14px) scale(.995);
       pointer-events: none;
       transition:
-        opacity .8s cubic-bezier(.2,.7,.2,1),
-        transform .8s cubic-bezier(.2,.7,.2,1);
+        opacity .35s cubic-bezier(.2,.7,.2,1),
+        transform .35s cubic-bezier(.2,.7,.2,1);
     }
 
     .scene.active {
@@ -708,11 +708,11 @@
       demoStart = performance.now();
       rafId = requestAnimationFrame(updateProgress);
 
-      // 0:08 — transition to action
+      // 0:02.5 — transition to action
       queue(() => {
         setScene("action", "02 · THE ACTION");
         playTerminalSequence();
-      }, 8_000);
+      }, 2_500);
 
       // 0:22 — deterministic block
       queue(() => {
