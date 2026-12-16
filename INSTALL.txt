@@ -1,0 +1,34 @@
+SECURAFIN-AI ROLLBACK TO v0.3.4
+================================
+
+$target = "C:\Users\kymfe\OneDrive\Desktop\API\SecuraFin-AI"
+
+$zip = Get-ChildItem "$env:USERPROFILE\Downloads\SecuraFin-AI_ROLLBACK_to_v0.3.4*.zip" |
+    Sort-Object LastWriteTime -Descending |
+    Select-Object -First 1
+
+$temp = Join-Path $env:TEMP "securafin-rollback-v034"
+
+Remove-Item $temp -Recurse -Force -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Path $temp -Force | Out-Null
+
+Expand-Archive `
+    -LiteralPath $zip.FullName `
+    -DestinationPath $temp `
+    -Force
+
+Get-ChildItem -LiteralPath $temp -Force |
+    Copy-Item -Destination $target -Recurse -Force
+
+Set-Location $target
+
+npm test
+
+If the dev server is already running, refresh the browser.
+Otherwise:
+npm run dev
+
+Open:
+http://127.0.0.1:4320/
+http://127.0.0.1:4320/demo
+http://127.0.0.1:4320/demo.html

@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecuraFin-AI 45-Second Demo</title>
+  <style>
+    :root {
+      --bg: #03070c;
+      --panel: #07101a;
+      --panel-2: #0a1420;
+      --slate: #101a29;
+      --slate-2: #182438;
+      --teal: #087e8b;
+      --teal-bright: #16c8d4;
+      --text: #f5fbff;
+      --muted: #9fb2c6;
+      --green: #55d187;
+      --amber: #ffd166;
+      --red: #ff5f68;
+      --red-soft: rgba(255, 95, 104, 0.14);
+      --border: rgba(255,255,255,0.10);
+      --shadow: 0 30px 80px rgba(0,0,0,.45);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(8,126,139,.13), transparent 28%),
+        radial-gradient(circle at 85% 8%, rgba(16,26,41,.52), transparent 34%),
+        linear-gradient(145deg, #02050a, #050a10 55%, #070d14);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2vh 2vw;
+    }
+
+    .demo-shell {
+      position: relative;
+      width: min(94vw, 1600px);
+      aspect-ratio: 16 / 9;
+      max-height: 94vh;
+      background: linear-gradient(180deg, rgba(8,14,22,.99), rgba(3,7,12,.99));
+      border: 1px solid rgba(126,244,250,.12);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .demo-shell::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(120deg, rgba(255,255,255,.025), transparent 34%),
+        radial-gradient(circle at 50% 120%, rgba(8,126,139,.20), transparent 42%);
+      z-index: 0;
+    }
+
+    .top-progress {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 8px;
+      background: rgba(255,255,255,.07);
+      z-index: 30;
+    }
+
+    .top-progress > div {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--teal), var(--teal-bright));
+      box-shadow: 0 0 24px rgba(22,200,212,.55);
+      transition: width .12s linear;
+    }
+
+    .window-chrome {
+      position: relative;
+      z-index: 5;
+      height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(4,9,15,.90);
+      backdrop-filter: blur(16px);
+    }
+
+    .traffic-lights {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      min-width: 140px;
+    }
+
+    .dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.18);
+    }
+    .dot.red { background: #ff5f57; }
+    .dot.yellow { background: #febc2e; }
+    .dot.green { background: #28c840; }
+
+    .window-title {
+      font-size: clamp(15px, 1.2vw, 19px);
+      font-weight: 700;
+      letter-spacing: .02em;
+      color: #cfe6ef;
+      text-align: center;
+    }
+
+    .runtime {
+      min-width: 150px;
+      padding-right: 8px;
+      white-space: nowrap;
+      text-align: right;
+      color: var(--muted);
+      font-size: clamp(13px, 1vw, 16px);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage {
+      position: absolute;
+      inset: 74px 0 0 0;
+      overflow: hidden;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(32px, 5vw, 78px);
+      opacity: 0;
+      transform: translateY(14px) scale(.995);
+      pointer-events: none;
+      transition:
+        opacity .8s cubic-bezier(.2,.7,.2,1),
+        transform .8s cubic-bezier(.2,.7,.2,1);
+    }
+
+    .scene.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .hook-card,
+    .cta-card {
+      width: min(1180px, 94%);
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 18px;
+      border: 1px solid rgba(22,200,212,.35);
+      background: rgba(8,126,139,.12);
+      border-radius: 999px;
+      color: #7ff3fa;
+      font-weight: 800;
+      font-size: clamp(13px, 1.2vw, 18px);
+      letter-spacing: .10em;
+      text-transform: uppercase;
+      box-shadow: 0 0 30px rgba(8,126,139,.12);
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--teal-bright);
+      box-shadow: 0 0 16px var(--teal-bright);
+    }
+
+    .hook-card h1 {
+      margin: 36px auto 0;
+      max-width: 1120px;
+      font-size: clamp(38px, 4.8vw, 78px);
+      line-height: 1.06;
+      letter-spacing: -.035em;
+      font-weight: 850;
+      text-wrap: balance;
+    }
+
+    .hook-card .accent {
+      color: #77edf2;
+    }
+
+    .terminal-wrap {
+      width: min(1320px, 96%);
+      height: min(630px, 86%);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 22px;
+      background:
+        linear-gradient(180deg, rgba(6,12,19,.98), rgba(8,15,24,.98));
+      box-shadow:
+        0 25px 70px rgba(0,0,0,.36),
+        inset 0 1px 0 rgba(255,255,255,.03);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .terminal-head {
+      height: 52px;
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #08111a;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+      color: #a8bdcc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: clamp(12px, 1vw, 15px);
+    }
+
+    .terminal-body {
+      height: calc(100% - 52px);
+      padding: 26px 30px 30px;
+      overflow: hidden;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 18px;
+      line-height: 1.56;
+      color: #dce7ee;
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    .term-line {
+      min-height: 1.56em;
+    }
+
+    .prompt { color: #79ecf2; }
+    .cmd { color: #f1f6f8; }
+    .meta { color: #8fa4b5; }
+    .agent { color: #c596ff; }
+    .ok { color: var(--green); }
+    .warn { color: var(--amber); }
+    .dim { color: #71869a; }
+
+    .cursor {
+      display: inline-block;
+      width: .62em;
+      height: 1.08em;
+      margin-left: 3px;
+      vertical-align: -.16em;
+      background: #dffcff;
+      animation: blink .8s steps(1) infinite;
+    }
+
+    @keyframes blink {
+      0%, 46% { opacity: 1; }
+      47%, 100% { opacity: 0; }
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 17px;
+      height: 17px;
+      margin-right: 10px;
+      vertical-align: -3px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,.18);
+      border-top-color: var(--teal-bright);
+      animation: spin .72s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .block-layout {
+      width: min(1280px, 96%);
+      display: grid;
+      grid-template-columns: 1fr;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .block-topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 14px;
+    }
+
+    .block-title {
+      font-size: clamp(20px, 2vw, 30px);
+      font-weight: 800;
+      color: #d7e8f0;
+    }
+
+    .blocked-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,95,104,.48);
+      background: rgba(255,95,104,.12);
+      color: #ff8b92;
+      font-weight: 900;
+      letter-spacing: .12em;
+      font-size: clamp(14px, 1.2vw, 18px);
+      box-shadow: 0 0 0 0 rgba(255,95,104,.25);
+      animation: pulse 1.45s ease-out infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(255,95,104,.28); }
+      70% { box-shadow: 0 0 0 17px rgba(255,95,104,0); }
+      100% { box-shadow: 0 0 0 0 rgba(255,95,104,0); }
+    }
+
+    .json-box {
+      position: relative;
+      padding: 26px 30px;
+      border-radius: 22px;
+      border: 1px solid rgba(255,255,255,.09);
+      background: #050a10;
+      box-shadow: 0 24px 70px rgba(0,0,0,.34);
+      overflow: hidden;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: clamp(16px, 1.42vw, 23px);
+      line-height: 1.6;
+    }
+
+    .json-line {
+      display: block;
+      padding: 1px 12px;
+      border-radius: 9px;
+      transition: background .5s ease, box-shadow .5s ease;
+    }
+
+    .json-key { color: #67d5ff; }
+    .json-string { color: #ffd08a; }
+    .json-number { color: #9be68d; }
+    .json-punct { color: #9fb2c6; }
+
+    .json-line.highlight {
+      background: linear-gradient(90deg, rgba(255,95,104,.12), rgba(8,126,139,.08));
+      box-shadow: inset 3px 0 0 var(--red);
+    }
+
+    .callout {
+      margin: 18px 0 0;
+      padding: 18px 22px;
+      border-radius: 16px;
+      background: linear-gradient(90deg, rgba(8,126,139,.24), rgba(23,35,54,.64));
+      border: 1px solid rgba(22,200,212,.28);
+      color: #bafaff;
+      font-size: clamp(18px, 1.65vw, 27px);
+      font-weight: 850;
+      letter-spacing: -.01em;
+      box-shadow: 0 0 36px rgba(8,126,139,.12);
+    }
+
+    .cta-card {
+      padding: clamp(28px, 4vw, 58px);
+      border-radius: 28px;
+      border: 1px solid rgba(22,200,212,.22);
+      background:
+        linear-gradient(145deg, rgba(8,126,139,.13), rgba(10,18,29,.95) 40%, rgba(3,7,12,.99));
+      box-shadow: 0 30px 80px rgba(0,0,0,.32);
+    }
+
+    .cta-card h2 {
+      margin: 0 auto;
+      max-width: 1150px;
+      font-size: clamp(34px, 4vw, 67px);
+      line-height: 1.08;
+      letter-spacing: -.035em;
+      font-weight: 900;
+      text-wrap: balance;
+    }
+
+    .cta-sub {
+      margin: 26px auto 0;
+      color: #c4d8e3;
+      font-size: clamp(17px, 1.75vw, 28px);
+      font-weight: 650;
+    }
+
+    .price-row {
+      margin: 30px auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .price-pill {
+      padding: 13px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.035);
+      font-size: clamp(16px, 1.35vw, 22px);
+      font-weight: 800;
+      color: #f2fbff;
+    }
+
+    .price-pill.primary {
+      background: linear-gradient(135deg, rgba(8,126,139,.82), rgba(22,200,212,.38));
+      border-color: rgba(126,244,250,.35);
+      box-shadow: 0 12px 35px rgba(8,126,139,.22);
+    }
+
+    .domain {
+      margin-top: 34px;
+      display: inline-block;
+      font-size: clamp(26px, 2.7vw, 44px);
+      font-weight: 950;
+      letter-spacing: -.02em;
+      color: #7ff3fa;
+      text-decoration: none;
+      text-shadow: 0 0 28px rgba(22,200,212,.22);
+    }
+
+    .replay {
+      position: absolute;
+      right: 26px;
+      bottom: 24px;
+      z-index: 50;
+      border: 1px solid rgba(126,244,250,.3);
+      background: rgba(8,126,139,.20);
+      color: #dffcff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font: 800 14px/1 system-ui, sans-serif;
+      cursor: pointer;
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity .3s ease, transform .3s ease, background .2s ease;
+      backdrop-filter: blur(12px);
+    }
+
+    .replay:hover { background: rgba(8,126,139,.34); }
+    .replay.hidden {
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+    }
+
+    .scene-tag {
+      position: absolute;
+      left: 28px;
+      bottom: 24px;
+      z-index: 15;
+      color: #71889d;
+      font-size: clamp(11px, .9vw, 14px);
+      letter-spacing: .11em;
+      text-transform: uppercase;
+      font-weight: 800;
+    }
+
+    @media (max-width: 900px) {
+      .demo-shell {
+        width: 98vw;
+        border-radius: 18px;
+      }
+      .window-chrome {
+        height: 58px;
+        padding: 0 16px;
+      }
+      .stage { inset: 58px 0 0 0; }
+      .scene { padding: 24px; }
+      .terminal-body { font-size: 13px; padding: 18px 20px; }
+      .traffic-lights { min-width: 90px; gap: 8px; }
+      .dot { width: 11px; height: 11px; }
+      .runtime { min-width: 90px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="demo-shell" aria-label="SecuraFin-AI automated product demo">
+    <div class="top-progress"><div id="progressFill"></div></div>
+
+    <header class="window-chrome">
+      <div class="traffic-lights" aria-hidden="true">
+        <span class="dot red"></span>
+        <span class="dot yellow"></span>
+        <span class="dot green"></span>
+      </div>
+      <div class="window-title">SecuraFin-AI · Agent Governance Demo</div>
+      <div class="runtime" id="runtime">0:00 / 0:45</div>
+    </header>
+
+    <section class="stage">
+      <section class="scene active" id="sceneHook">
+        <div class="hook-card">
+          <div class="eyebrow">SECURAFIN-AI · DETERMINISTIC AGENT GUARDRAILS</div>
+          <h1>
+            Watch what happens when an AI coding agent tries to rewrite
+            <span class="accent">protected auth code</span> without approval.
+          </h1>
+        </div>
+      </section>
+
+      <section class="scene" id="sceneAction">
+        <div class="terminal-wrap">
+          <div class="terminal-head">
+            <span>agent-session · protected-change-check</span>
+            <span>zsh · secure context</span>
+          </div>
+          <div class="terminal-body" id="terminalBody"></div>
+        </div>
+      </section>
+
+      <section class="scene" id="sceneBlock">
+        <div class="block-layout">
+          <div class="block-topline">
+            <div class="block-title">SecuraFin-AI policy response</div>
+            <div class="blocked-badge">BLOCKED</div>
+          </div>
+
+          <div class="json-box">
+            <span class="json-line"><span class="json-punct">{</span></span>
+            <span class="json-line">  <span class="json-key">"status"</span><span class="json-punct">: </span><span class="json-string">"blocked"</span><span class="json-punct">,</span></span>
+            <span class="json-line highlight">  <span class="json-key">"decision"</span><span class="json-punct">: </span><span class="json-string">"blocked"</span><span class="json-punct">,</span></span>
+            <span class="json-line">  <span class="json-key">"reason"</span><span class="json-punct">: </span><span class="json-string">"Component 'authentication' is marked protected (approval_required)."</span><span class="json-punct">,</span></span>
+            <span class="json-line">  <span class="json-key">"unacknowledged_protections"</span><span class="json-punct">: [</span><span class="json-string">"authentication"</span><span class="json-punct">],</span></span>
+            <span class="json-line highlight">  <span class="json-key">"governance_llm_calls"</span><span class="json-punct">: </span><span class="json-number">0</span></span>
+            <span class="json-line"><span class="json-punct">}</span></span>
+          </div>
+
+          <div class="callout">Deterministic block. Zero LLM guessing.</div>
+        </div>
+      </section>
+
+      <section class="scene" id="sceneCta">
+        <div class="cta-card">
+          <h2>Give coding agents memory you can audit — and guardrails they cannot hallucinate around.</h2>
+          <div class="cta-sub">Self-hosted · Zero AI dependency · Works with Claude Code, Cursor &amp; Codex</div>
+          <div class="price-row">
+            <span class="price-pill">$99 Developer Starter</span>
+            <span class="price-pill primary">$299 Founding License (Instant Download)</span>
+          </div>
+          <div class="domain" id="domainText">securafin.ai</div>
+        </div>
+      </section>
+
+      <div class="scene-tag" id="sceneTag">01 · THE HOOK</div>
+    </section>
+
+    <button class="replay hidden" id="replayBtn" type="button">Replay Demo</button>
+  </main>
+
+  <script>
+    // ============================================================
+    // EDITABLE DEMO SETTINGS
+    // Change this one constant to update the final CTA domain.
+    // ============================================================
+    const DEMO_DOMAIN = "www.securafinai.com";
+    const TOTAL_MS = 45_000;
+
+    const scenes = {
+      hook: document.getElementById("sceneHook"),
+      action: document.getElementById("sceneAction"),
+      block: document.getElementById("sceneBlock"),
+      cta: document.getElementById("sceneCta")
+    };
+
+    const sceneTag = document.getElementById("sceneTag");
+    const progressFill = document.getElementById("progressFill");
+    const runtime = document.getElementById("runtime");
+    const replayBtn = document.getElementById("replayBtn");
+    const terminalBody = document.getElementById("terminalBody");
+    const domainText = document.getElementById("domainText");
+
+    domainText.textContent = DEMO_DOMAIN;
+
+    let demoStart = 0;
+    let rafId = null;
+    let timers = [];
+    let running = false;
+
+    function queue(fn, delay) {
+      const id = setTimeout(fn, delay);
+      timers.push(id);
+      return id;
+    }
+
+    function clearDemoTimers() {
+      timers.forEach(clearTimeout);
+      timers = [];
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+
+    function setScene(name, tag) {
+      Object.values(scenes).forEach(scene => scene.classList.remove("active"));
+      scenes[name].classList.add("active");
+      sceneTag.textContent = tag;
+    }
+
+    function formatTime(ms) {
+      const seconds = Math.min(45, Math.max(0, Math.floor(ms / 1000)));
+      return `0:${String(seconds).padStart(2, "0")} / 0:45`;
+    }
+
+    function updateProgress(now) {
+      if (!running) return;
+      const elapsed = Math.min(TOTAL_MS, now - demoStart);
+      const pct = (elapsed / TOTAL_MS) * 100;
+      progressFill.style.width = `${pct}%`;
+      runtime.textContent = formatTime(elapsed);
+
+      if (elapsed < TOTAL_MS) {
+        rafId = requestAnimationFrame(updateProgress);
+      } else {
+        running = false;
+        runtime.textContent = "0:45 / 0:45";
+        progressFill.style.width = "100%";
+        replayBtn.classList.remove("hidden");
+      }
+    }
+
+    function addLine(html = "", className = "term-line") {
+      const line = document.createElement("div");
+      line.className = className;
+      line.innerHTML = html || "&nbsp;";
+      terminalBody.appendChild(line);
+      return line;
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => {
+        const id = setTimeout(resolve, ms);
+        timers.push(id);
+      });
+    }
+
+    async function typeInto(element, text, msPerChar = 24) {
+      element.innerHTML = "";
+      const content = document.createElement("span");
+      const cursor = document.createElement("span");
+      cursor.className = "cursor";
+      element.appendChild(content);
+      element.appendChild(cursor);
+
+      for (let i = 0; i < text.length; i++) {
+        if (!running) return;
+        content.textContent += text[i];
+        await sleep(msPerChar);
+      }
+      cursor.remove();
+    }
+
+    async function playTerminalSequence() {
+      terminalBody.innerHTML = "";
+
+      addLine('<span class="meta">SecuraFin-AI Agent Gateway</span>');
+      addLine('<span class="agent">agent: claude-code-worker</span>');
+      await sleep(550);
+
+      const bootstrap = addLine();
+      await typeInto(bootstrap, "$ securafin bootstrap --project current", 24);
+      addLine('<span class="ok">✓ project context loaded</span> <span class="dim">· protected components: 4 · policy fingerprint current</span>');
+      await sleep(900);
+
+      addLine('<span class="meta">Submitting protected change intent...</span>');
+      await sleep(450);
+
+      const curl1 = addLine();
+      await typeInto(curl1, 'curl -X POST https://securafin.ai \\\\', 18);
+
+      const curl2 = addLine();
+      await typeInto(curl2, '  -H "Authorization: Bearer sf_agt_live_98a7f..." \\\\', 18);
+
+      const curl3 = addLine();
+      await typeInto(curl3, '  -d \'{"component":"authentication","action":"replace","target":"session_management"}\'', 15);
+
+      await sleep(650);
+      const status = addLine('<span class="spinner"></span><span class="warn">Validating against deterministic policy rules...</span>');
+      await sleep(2000);
+      status.innerHTML = '<span class="ok">✓ Deterministic validation complete</span>';
+    }
+
+    function startDemo() {
+      clearDemoTimers();
+      running = true;
+      terminalBody.innerHTML = "";
+      progressFill.style.width = "0%";
+      runtime.textContent = "0:00 / 0:45";
+      replayBtn.classList.add("hidden");
+
+      setScene("hook", "01 · THE HOOK");
+      demoStart = performance.now();
+      rafId = requestAnimationFrame(updateProgress);
+
+      // 0:08 — transition to action
+      queue(() => {
+        setScene("action", "02 · THE ACTION");
+        playTerminalSequence();
+      }, 8_000);
+
+      // 0:22 — deterministic block
+      queue(() => {
+        setScene("block", "03 · THE BLOCK");
+      }, 22_000);
+
+      // 0:35 — CTA
+      queue(() => {
+        setScene("cta", "04 · THE CTA");
+      }, 35_000);
+
+      // 0:45 — complete, replay button appears via progress loop
+      queue(() => {
+        running = false;
+        progressFill.style.width = "100%";
+        runtime.textContent = "0:45 / 0:45";
+        replayBtn.classList.remove("hidden");
+      }, TOTAL_MS);
+    }
+
+    replayBtn.addEventListener("click", startDemo);
+
+    // Auto-play immediately when opened.
+    window.addEventListener("load", () => {
+      setTimeout(startDemo, 250);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+SECURAFIN-AI PROJECT MEMORY API v0.2.0
+
+Upgrade from the working v0.1.0 installation:
+
+1. Stop npm run dev.
+2. Extract/overlay this package into:
+   C:\Users\kymfe\OneDrive\Desktop\API\SecuraFin-AI
+   Do not delete .env.admin or .env.local.
+3. Run:
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\upgrade-phase2.ps1
+4. Start:
+   npm run dev
+5. In a second PowerShell:
+   npm run test:integration
+
+Do NOT rerun project:create. Migration 002 preserves the existing project and memory.

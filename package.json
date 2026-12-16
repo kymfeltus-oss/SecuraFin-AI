@@ -1,0 +1,29 @@
+{
+  "name": "securafin-ai-project-memory",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev -H 127.0.0.1 -p 4320 --webpack",
+    "build": "next build --webpack",
+    "start": "next start -H 127.0.0.1 -p 4320",
+    "test": "node --test tests/unit.test.mjs",
+    "test:integration": "node --env-file=.env.admin --test tests/integration.test.mjs",
+    "db:setup": "node --env-file=.env.admin scripts/admin.mjs setup",
+    "db:migrate": "node --env-file=.env.admin scripts/admin.mjs migrate",
+    "project:create": "node --env-file=.env.admin scripts/admin.mjs project",
+    "key:create": "node --env-file=.env.admin scripts/admin.mjs key",
+    "key:revoke": "node --env-file=.env.admin scripts/admin.mjs revoke",
+    "db:verify": "node --env-file=.env.admin scripts/admin.mjs verify",
+    "upgrade:phase3": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\upgrade-phase3.ps1"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "pg": "^8.16.0"
+  }
+}

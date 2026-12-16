@@ -1,0 +1,142 @@
+TAP version 13
+# Subtest: project and agent keys are random, hashed and prefix-scoped
+ok 1 - project and agent keys are random, hashed and prefix-scoped
+  ---
+  duration_ms: 3.757409
+  type: 'test'
+  ...
+# Subtest: least-privilege scopes
+ok 2 - least-privilege scopes
+  ---
+  duration_ms: 0.321744
+  type: 'test'
+  ...
+# Subtest: valid create defaults to draft intelligence metadata
+ok 3 - valid create defaults to draft intelligence metadata
+  ---
+  duration_ms: 1.30221
+  type: 'test'
+  ...
+# Subtest: create accepts approved tagged prioritized agent memory
+ok 4 - create accepts approved tagged prioritized agent memory
+  ---
+  duration_ms: 0.494108
+  type: 'test'
+  ...
+# Subtest: reject tenant spoofing and arbitrary kinds
+ok 5 - reject tenant spoofing and arbitrary kinds
+  ---
+  duration_ms: 0.354152
+  type: 'test'
+  ...
+# Subtest: secret field prevention, recursive and case-insensitive
+ok 6 - secret field prevention, recursive and case-insensitive
+  ---
+  duration_ms: 0.260724
+  type: 'test'
+  ...
+# Subtest: limit content and depth
+ok 7 - limit content and depth
+  ---
+  duration_ms: 1.714648
+  type: 'test'
+  ...
+# Subtest: tags, state and importance are bounded
+ok 8 - tags, state and importance are bounded
+  ---
+  duration_ms: 0.310017
+  type: 'test'
+  ...
+# Subtest: updates support intelligence metadata
+ok 9 - updates support intelligence metadata
+  ---
+  duration_ms: 0.696557
+  type: 'test'
+  ...
+# Subtest: required version and update field
+ok 10 - required version and update field
+  ---
+  duration_ms: 0.548068
+  type: 'test'
+  ...
+# Subtest: resolve defaults to approved agent-safe context
+ok 11 - resolve defaults to approved agent-safe context
+  ---
+  duration_ms: 0.411647
+  type: 'test'
+  ...
+# Subtest: resolve validates structured filters
+ok 12 - resolve validates structured filters
+  ---
+  duration_ms: 0.154268
+  type: 'test'
+  ...
+# Subtest: agent registration creates bounded context and least privilege policy
+ok 13 - agent registration creates bounded context and least privilege policy
+  ---
+  duration_ms: 0.240865
+  type: 'test'
+  ...
+# Subtest: agent registration rejects unsupported kinds and scopes
+ok 14 - agent registration rejects unsupported kinds and scopes
+  ---
+  duration_ms: 0.108921
+  type: 'test'
+  ...
+# Subtest: agent key input is bounded
+ok 15 - agent key input is bounded
+  ---
+  duration_ms: 0.241236
+  type: 'test'
+  ...
+# Subtest: change intent validates deterministic shape
+ok 16 - change intent validates deterministic shape
+  ---
+  duration_ms: 0.352209
+  type: 'test'
+  ...
+# Subtest: change intent rejects invalid actions and fingerprints
+ok 17 - change intent rejects invalid actions and fingerprints
+  ---
+  duration_ms: 0.183711
+  type: 'test'
+  ...
+# Subtest: validation decision blocks stale or unacknowledged protected changes
+ok 18 - validation decision blocks stale or unacknowledged protected changes
+  ---
+  duration_ms: 0.134088
+  type: 'test'
+  ...
+# Subtest: conflicts, archive and restore rules
+ok 19 - conflicts, archive and restore rules
+  ---
+  duration_ms: 0.169079
+  type: 'test'
+  ...
+# Subtest: transition rejects extra fields
+ok 20 - transition rejects extra fields
+  ---
+  duration_ms: 0.239974
+  type: 'test'
+  ...
+# Subtest: bounded pagination
+ok 21 - bounded pagination
+  ---
+  duration_ms: 0.321554
+  type: 'test'
+  ...
+# Subtest: body parsing rejects oversized, non-json and malformed payloads
+ok 22 - body parsing rejects oversized, non-json and malformed payloads
+  ---
+  duration_ms: 33.515799
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 132.305043

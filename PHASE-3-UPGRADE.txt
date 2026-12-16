@@ -1,0 +1,14 @@
+SECURAFIN-AI PROJECT INTELLIGENCE GATEWAY v0.3.0
+
+Upgrade an existing v0.2.0 installation in-place. Do not create a new project.
+
+1. Stop `npm run dev`.
+2. Overlay the v0.3.0 ZIP into the existing SecuraFin-AI folder.
+3. Run:
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\upgrade-phase3.ps1
+4. Start:
+   npm run dev
+5. In a second PowerShell:
+   npm run test:integration
+
+Migration 003 is additive. Applied migrations 001 and 002 are not modified.
