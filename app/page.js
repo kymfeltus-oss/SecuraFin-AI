@@ -1,22 +1,30 @@
 'use client';
 
-import {useState} from 'react';
+import {useCallback, useState} from 'react';
+import LiveGovernanceCore from './components/LiveGovernanceCore';
+import styles from './home.module.css';
 
-const phases = [
+const layers = [
   {
-    n: '01',
-    title: 'Persistent Project Memory',
-    text: 'Versioned project truth under stable slugs: architecture, decisions, requirements and operating knowledge with immutable revisions, archive/restore and audit evidence.'
+    number: '01',
+    name: 'Project Memory',
+    kicker: 'VERSIONED TRUTH',
+    text: 'Architecture, decisions, requirements and operating knowledge stay versioned under stable project slugs. Agents bootstrap against a known state instead of guessing from scattered context.',
+    code: 'project.current\n  revision: 018\n  fingerprint: 9f3a7e2c8b1d\n  protected: authentication, billing'
   },
   {
-    n: '02',
-    title: 'Application Intelligence',
-    text: 'Approval state, tags, importance, protected components and deterministic context fingerprints turn project knowledge into an authoritative control layer.'
+    number: '02',
+    name: 'Application Intelligence',
+    kicker: 'PROTECTED SURFACE',
+    text: 'Approval state, tags, importance and protected components turn project knowledge into a precise surface an agent can inspect, cite and acknowledge before it plans a change.',
+    code: 'component.authentication\n  state: protected\n  approval: required\n  memory_refs: ["authentication"]'
   },
   {
-    n: '03',
-    title: 'Agent Governance & Release Gates',
-    text: 'Scoped agent identities bootstrap approved context, submit change intents and receive deterministic allowed, review_required or blocked decisions before downstream execution.'
+    number: '03',
+    name: 'Release Gates',
+    kicker: 'DETERMINISTIC CONTROL',
+    text: 'Scoped agent identities submit change intent and receive an allowed, review_required or blocked result before any downstream execution layer acts.',
+    code: 'validation.result\n  decision: blocked\n  unacknowledged: ["authentication"]\n  governance_llm_calls: 0'
   }
 ];
 
@@ -27,57 +35,37 @@ const plans = [
   {name:'Founding Lifetime', price:'$299 once', detail:'Self-hosted · 3 projects · v1.x license', action:'Get Founding License →', type:'founding'}
 ];
 
-const card = {
-  border: '1px solid #dbe5e8',
-  borderRadius: 16,
-  padding: 22,
-  background: '#fff'
-};
+const demo = `# 1) Agent submits a planned change against its bootstrapped context
+POST /api/v1/agent/change-intents
+Authorization: Bearer sfagt_••••••
+Content-Type: application/json
 
-const primaryButton = {
-  display:'inline-flex',
-  alignItems:'center',
-  justifyContent:'center',
-  background:'#087e8b',
-  color:'#fff',
-  padding:'12px 18px',
-  borderRadius:10,
-  fontWeight:800,
-  textDecoration:'none',
-  border:'1px solid #087e8b'
-};
+{
+  "title": "Replace authentication session handling",
+  "summary": "Migrate session implementation",
+  "changes": [
+    {
+      "component": "authentication",
+      "action": "replace",
+      "description": "Replace current session handler",
+      "memory_refs": ["authentication"],
+      "tags": ["auth"]
+    }
+  ],
+  "acknowledged_protections": [],
+  "context_fingerprint": "<64-char bootstrap fingerprint>"
+}
 
-const secondaryButton = {
-  ...primaryButton,
-  background:'#fff',
-  color:'#172336',
-  border:'1px solid #9fb3ba'
-};
+# 2) SecuraFin-AI deterministically validates it
+POST /api/v1/agent/change-intents/{id}/validate
 
-const demoButton = {
-  ...primaryButton,
-  background:'linear-gradient(135deg,#087e8b 0%,#0ba6b5 100%)',
-  border:'1px solid #0ba6b5',
-  padding:'14px 22px',
-  fontSize:16,
-  boxShadow:'0 10px 28px rgba(8,126,139,.28)'
-};
-
-const badge = {
-  display:'inline-flex',
-  alignItems:'center',
-  width:'fit-content',
-  padding:'5px 9px',
-  borderRadius:999,
-  background:'#e8f6f7',
-  color:'#087e8b',
-  fontSize:11,
-  lineHeight:1,
-  fontWeight:900,
-  letterSpacing:1.1
-};
-
-const demo = `# 1) Agent submits a planned change against its bootstrapped context\nPOST /api/v1/agent/change-intents\nAuthorization: Bearer sfagt_••••••\nContent-Type: application/json\n\n{\n  "title": "Replace authentication session handling",\n  "summary": "Migrate session implementation",\n  "changes": [\n    {\n      "component": "authentication",\n      "action": "replace",\n      "description": "Replace current session handler",\n      "memory_refs": ["authentication"],\n      "tags": ["auth"]\n    }\n  ],\n  "acknowledged_protections": [],\n  "context_fingerprint": "<64-char bootstrap fingerprint>"\n}\n\n# 2) SecuraFin-AI deterministically validates it\nPOST /api/v1/agent/change-intents/{id}/validate\n\n{\n  "status": "blocked",\n  "validation": {\n    "decision": "blocked",\n    "unacknowledged_protections": ["authentication"]\n  }\n}`;
+{
+  "status": "blocked",
+  "validation": {
+    "decision": "blocked",
+    "unacknowledged_protections": ["authentication"]
+  }
+}`;
 
 function mailto(subject) {
   const email = process.env.NEXT_PUBLIC_SALES_EMAIL || '';
@@ -85,137 +73,167 @@ function mailto(subject) {
 }
 
 export default function Page() {
-  const [copied,setCopied] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [activeLayer, setActiveLayer] = useState(0);
+  const [runSignal, setRunSignal] = useState(0);
+  const [coreStatus, setCoreStatus] = useState('idle');
   const teamSetupUrl = process.env.NEXT_PUBLIC_TEAM_SETUP_URL || mailto('SecuraFin-AI 48-Hour Team Setup');
   const foundingUrl = process.env.NEXT_PUBLIC_FOUNDING_LICENSE_URL || mailto('SecuraFin-AI Founding Lifetime License');
   const earlyAccessUrl = process.env.NEXT_PUBLIC_EARLY_ACCESS_URL || '/early-access';
 
-  async function copyDemo(){
+  const handleCoreStatus = useCallback(next => setCoreStatus(next), []);
+
+  async function copyDemo() {
     try {
       await navigator.clipboard.writeText(demo);
       setCopied(true);
-      setTimeout(()=>setCopied(false),1600);
+      setTimeout(() => setCopied(false), 1600);
     } catch {
       setCopied(false);
     }
   }
 
+  function runGuardrail() {
+    setRunSignal(value => value + 1);
+  }
+
+  const statusLabel = coreStatus === 'scanning' ? 'SCANNING CONTEXT' : coreStatus === 'blocked' ? 'BLOCKED / POLICY GATE' : 'LIVE / DETERMINISTIC';
+  const selectedLayer = layers[activeLayer];
+
   return (
-    <main style={{maxWidth:1040,margin:'0 auto',padding:'24px 20px 56px'}}>
-      <section style={{padding:'24px 0 38px'}}>
-        <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
-          <span style={badge}>v0.3.0 RELEASE SCOPE</span>
-          <span style={{...badge,background:'#f1f4f6',color:'#536274'}}>ZERO-AI GOVERNANCE CORE</span>
+    <main className={styles.page}>
+      <header className={styles.siteHeader}>
+        <a className={styles.brand} href="#top" aria-label="SecuraFin-AI home">
+          <span className={styles.brandMark}><span>SF</span></span>
+          <span>SECURAFIN-AI</span>
+        </a>
+        <nav className={styles.nav} aria-label="Main navigation">
+          <a data-analytics="open_docs" href="/openapi.json">Docs</a>
+          <a data-analytics="open_api" href="#guardrail">API</a>
+          <a data-analytics="open_demo" href="/demo">Demo</a>
+        </nav>
+      </header>
+
+      <section className={styles.hero} id="top">
+        <div className={styles.heroCopy}>
+          <div className={styles.eyebrow}>PROJECT MEMORY / AGENT GOVERNANCE</div>
+          <div className={styles.statusPill}><span className={styles.statusDot} />{statusLabel}</div>
+          <h1 className={styles.heroTitle}>SECURAFIN-AI</h1>
+          <p className={styles.heroText}>
+            Give coding agents versioned project memory and deterministic policy gates before they touch protected code.
+          </p>
+          <div className={styles.heroActions}>
+            <button className={styles.primaryButton} data-analytics="run_protected_change" onClick={runGuardrail} type="button">
+              {coreStatus === 'scanning' ? 'Scanning change' : 'Run protected change'} <span>↗</span>
+            </button>
+            <a className={styles.ghostButton} data-analytics="watch_demo" href="/demo">Watch the demo <span>↗</span></a>
+          </div>
+          <div className={styles.heroMeta}>
+            <span>Forced RLS</span>
+            <span>Zero-AI governance core</span>
+            <span>Audit-ready by default</span>
+          </div>
         </div>
-        <p style={{color:'#087e8b',fontWeight:800,letterSpacing:2,fontSize:13,marginTop:18}}>
-          SECURAFIN-AI / PROJECT MEMORY + AGENT GOVERNANCE
-        </p>
-        <h1 style={{fontSize:'clamp(38px,7vw,66px)',lineHeight:1.03,letterSpacing:-2.4,margin:'16px 0 22px'}}>
-          Give coding agents memory you can audit — and guardrails they cannot hallucinate around.
-        </h1>
-        <p style={{fontSize:20,maxWidth:790,color:'#46566a'}}>
-          SecuraFin-AI stores your approved architecture, rules, protected components and decisions as versioned project intelligence. Agents bootstrap against that exact state, declare what they intend to change, and receive deterministic change validation before any downstream execution layer acts.
-        </p>
-        <div style={{display:'flex',gap:12,flexWrap:'wrap',marginTop:28}}>
-          <a href="/demo" style={demoButton}>▶ Watch 45-Second Demo</a>
-          <a href={teamSetupUrl} style={primaryButton}>Book a 48-Hour Team Setup →</a>
-          <a href="/openapi.json" style={secondaryButton}>View OpenAPI contract</a>
-          <a href="/api/health" style={{...secondaryButton,color:'#087e8b'}}>Check service readiness</a>
-        </div>
-        <p style={{marginTop:22,fontSize:14,color:'#627284'}}>
-          Next.js + PostgreSQL · Forced RLS · Separate project and agent credentials · No LLM dependency in the governance engine
-        </p>
+
+        <LiveGovernanceCore runSignal={runSignal} onStatusChange={handleCoreStatus} />
       </section>
 
-      <section style={{margin:'26px 0 30px'}}>
-        <h2 style={{fontSize:32,letterSpacing:-1}}>Three layers. One deterministic control plane.</h2>
-        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(230px,1fr))',gap:14}}>
-          {phases.map(p => (
-            <article key={p.n} style={card}>
-              <p style={{color:'#087e8b',fontWeight:800,letterSpacing:1.5}}>{p.n}</p>
-              <h3 style={{fontSize:22,margin:'8px 0'}}>{p.title}</h3>
-              <p style={{color:'#536274'}}>{p.text}</p>
-            </article>
+      <section className={styles.signalRail} aria-label="Governance status">
+        <div className={styles.railMetric}><span className={styles.railLabel}>GOVERNANCE PATH</span><strong className={styles.railValue}><span>0</span> LLM calls</strong></div>
+        <div className={styles.railMetric}><span className={styles.railLabel}>CONTEXT STATE</span><strong className={styles.railValue}><span>current</span> fingerprint</strong></div>
+        <div className={styles.railMetric}><span className={styles.railLabel}>AGENT ACCESS</span><strong className={styles.railValue}><span>scoped</span> credentials</strong></div>
+      </section>
+
+      <section className={styles.section} id="layers">
+        <div className={styles.sectionHeader}>
+          <div>
+            <div className={styles.sectionKicker}>THE CONTROL PLANE</div>
+            <h2 className={styles.sectionTitle}>Three layers.<br />One source of truth.</h2>
+          </div>
+          <p className={styles.sectionIntro}>Click through the system that turns agent context into an auditable, enforceable boundary.</p>
+        </div>
+
+        <div className={styles.layerTabs} role="tablist" aria-label="SecuraFin-AI control plane layers">
+          {layers.map((layer, index) => (
+            <button
+              aria-selected={activeLayer === index}
+              className={`${styles.layerTab} ${activeLayer === index ? styles.layerTabActive : ''}`}
+              key={layer.number}
+              data-analytics="layer_select"
+              onClick={() => setActiveLayer(index)}
+              role="tab"
+              type="button"
+            >
+              <span className={styles.layerNumber}>{layer.number}</span>
+              <span className={styles.layerName}>{layer.name}</span>
+            </button>
           ))}
         </div>
+
+        <div className={styles.layerPanel} role="tabpanel">
+          <div className={styles.layerPanelMain}>
+            <div className={styles.panelLabel}>{selectedLayer.kicker}</div>
+            <h3 className={styles.panelTitle}>{selectedLayer.name}</h3>
+            <p className={styles.panelText}>{selectedLayer.text}</p>
+          </div>
+          <pre className={styles.panelCode}><code>{selectedLayer.code}</code></pre>
+        </div>
       </section>
 
-      <section style={{...card,background:'#0c1724',color:'#fff',margin:'0 0 50px',overflow:'hidden'}}>
-        <div style={{display:'flex',justifyContent:'space-between',gap:14,alignItems:'center',flexWrap:'wrap',marginBottom:14}}>
-          <div>
-            <p style={{color:'#65d8df',fontWeight:900,letterSpacing:1.5,margin:'0 0 6px'}}>SEE THE GUARDRAIL</p>
-            <h2 style={{fontSize:28,margin:0}}>A protected change can be blocked before execution.</h2>
+      <section className={styles.guardrailSection} id="guardrail">
+        <div className={styles.guardrailShell}>
+          <div className={styles.guardrailCopy}>
+            <div className={styles.sectionKicker}>SEE THE GUARDRAIL</div>
+            <h2>A protected change should fail before execution.</h2>
+            <p>One API flow. One deterministic decision. No hidden model call deciding whether your protected surface is safe.</p>
+            <div className={styles.guardrailActions}>
+              <a className={styles.primaryButton} data-analytics="open_api" href="/openapi.json">Open API contract <span>↗</span></a>
+              <button className={styles.ghostButton} data-analytics="copy_example" onClick={copyDemo} type="button">{copied ? 'Copied ✓' : 'Copy example'}</button>
+            </div>
           </div>
-          <div style={{display:'flex',gap:10,alignItems:'center',flexWrap:'wrap'}}>
-            <a href="/demo" style={{...demoButton,background:'#65d8df',borderColor:'#65d8df',color:'#102233',boxShadow:'0 10px 28px rgba(101,216,223,.18)'}}>
-              ▶ Watch the Demo
-            </a>
-            <button onClick={copyDemo} type="button" style={{...secondaryButton,cursor:'pointer',background:'#15263a',color:'#dce8ee',borderColor:'#3e556c'}}>
-              {copied ? 'Copied ✓' : 'Copy example'}
-            </button>
+          <div className={styles.codePanel}>
+            <div className={styles.codeHeader}><span>agent-session / protected-change-check</span><button className={styles.copyButton} data-analytics="copy_example" onClick={copyDemo} type="button">{copied ? 'COPIED' : 'COPY CURL'}</button></div>
+            <pre className={styles.codeBlock}><code>{demo}</code></pre>
+            <div className={styles.codeFooter}><span className={styles.blockedBadge}>BLOCKED</span><span>unacknowledged protection: authentication</span></div>
           </div>
         </div>
-        <pre style={{margin:0,padding:18,borderRadius:12,background:'#07101a',overflowX:'auto',fontSize:13,lineHeight:1.55,color:'#d9e7ed',border:'1px solid #24384a'}}><code>{demo}</code></pre>
-        <p style={{fontSize:12,color:'#93a8b5',margin:'12px 0 0'}}>
-          Example follows the v0.3.0 API flow: submit a change intent, then call its validation endpoint for the deterministic decision.
-        </p>
       </section>
 
-      <section style={{...card,background:'#f4f8f9',margin:'0 0 50px'}}>
-        <p style={{color:'#087e8b',fontWeight:800,letterSpacing:1.5}}>WHY NOT VECTOR-ONLY MEMORY?</p>
-        <h2 style={{fontSize:30,margin:'8px 0'}}>Retrieval is not governance.</h2>
-        <p style={{fontSize:18,color:'#46566a'}}>
-          Similarity search can find relevant context. It does not prove which version is approved, whether this agent may see it, whether project state changed after planning, or whether a protected component requires review. SecuraFin-AI makes those controls explicit and deterministic.
-        </p>
-      </section>
-
-      <section id="pricing" style={{margin:'0 0 50px'}}>
-        <p style={{color:'#087e8b',fontWeight:800,letterSpacing:1.5}}>PRICING</p>
-        <h2 style={{fontSize:32,margin:'8px 0 18px'}}>Start with one project. Scale the control plane with the team.</h2>
-        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:12}}>
+      <section className={styles.pricingSection} id="pricing">
+        <div className={styles.sectionKicker}>ACCESS LAYERS</div>
+        <h2 className={styles.sectionTitle}>Start with one project.<br />Scale the control plane.</h2>
+        <div className={styles.pricingGrid}>
           {plans.map(plan => {
             const isFounding = plan.type === 'founding';
             const href = isFounding ? foundingUrl : (earlyAccessUrl.startsWith('/') ? `${earlyAccessUrl}?plan=${plan.name.toLowerCase()}` : earlyAccessUrl);
             return (
-              <article key={plan.name} id={isFounding ? 'founding-license' : undefined} style={{...card,display:'flex',flexDirection:'column',minHeight:240,borderColor:isFounding?'#86c9ce':'#dbe5e8'}}>
-                {isFounding && <span style={{...badge,marginBottom:12}}>FOUNDING OFFER</span>}
-                <h3 style={{margin:'0 0 6px'}}>{plan.name}</h3>
-                <p style={{fontSize:26,fontWeight:800,margin:'0 0 8px'}}>{plan.price}</p>
-                <p style={{fontSize:14,color:'#58697a',flex:1}}>{plan.detail}</p>
-                <a href={href} style={isFounding ? primaryButton : secondaryButton}>{plan.action}</a>
+              <article className={`${styles.pricingCard} ${isFounding ? styles.pricingCardFounding : ''}`} id={isFounding ? 'founding-license' : undefined} key={plan.name}>
+                {isFounding && <span className={styles.foundingTag}>FOUNDING OFFER</span>}
+                <h3>{plan.name}</h3>
+                <p className={styles.price}>{plan.price}</p>
+                <p className={styles.detail}>{plan.detail}</p>
+                <a className={styles.smallButton} href={href}>{plan.action}</a>
               </article>
             );
           })}
         </div>
-        <div style={{display:'flex',gap:8,alignItems:'flex-start',flexWrap:'wrap',marginTop:14}}>
-          <span style={badge}>v0.3.0 RELEASE SCOPE</span>
-          <p style={{fontSize:13,color:'#6b7989',margin:'3px 0 0',maxWidth:820}}>
-            Founding Lifetime is a self-hosted software license, not lifetime hosted infrastructure. Subscription limits are commercial entitlements and are not yet enforced by v0.3.0 billing middleware.
-          </p>
+      </section>
+
+      <section className={styles.setupSection} id="setup">
+        <div className={styles.setupShell}>
+          <div>
+            <div className={styles.sectionKicker}>DONE-FOR-YOU TEAM SETUP</div>
+            <h2>$1,500–$2,500 · 48-hour engagement window</h2>
+            <p>We provision the project, map protected components, create scoped agent identities, prove blocked and review-required scenarios, and hand over the operating runbook.</p>
+          </div>
+          <a className={styles.primaryButton} href={teamSetupUrl}>Book team setup <span>↗</span></a>
         </div>
       </section>
 
-      <section id="done-for-you" style={{...card,background:'#172336',color:'#fff',marginBottom:40}}>
-        <p style={{color:'#65d8df',fontWeight:800,letterSpacing:1.5}}>DONE-FOR-YOU TEAM SETUP</p>
-        <h2 style={{fontSize:32,margin:'8px 0'}}>$1,500–$2,500 · 48-hour engagement window</h2>
-        <p style={{color:'#d9e2e8',fontSize:18,maxWidth:850}}>
-          We provision the project, structure approved project intelligence, map protected components, create scoped agent identities, prove blocked and review-required change scenarios, and hand over the operating runbook.
-        </p>
-        <a href={teamSetupUrl} style={{...primaryButton,background:'#65d8df',borderColor:'#65d8df',color:'#102233',marginTop:8}}>
-          Book a 48-Hour Team Setup →
-        </a>
-      </section>
-
-      <section style={{marginBottom:30}}>
-        <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:12}}>
-          <span style={badge}>MCP-READY</span>
-          <span style={{...badge,background:'#fff7e8',color:'#8a5a00'}}>ADAPTER CONTRACT</span>
-        </div>
-        <h2 style={{fontSize:30,marginTop:0}}>MCP-ready, without bypassing the API.</h2>
-        <p style={{color:'#536274'}}>
-          Phase 3 publishes an authenticated MCP tool manifest for bootstrap and change-intent operations. The v0.3 manifest is an adapter contract, not an MCP transport. When a transport wrapper is used, it must call the same authoritative HTTP API and preserve agent scopes, RLS, revocation and deterministic validation.
-        </p>
-      </section>
+      <footer className={styles.footerSection}>
+        <div className={styles.sectionKicker}>MCP-READY / API-FIRST</div>
+        <p>MCP-ready without bypassing the API. Any transport wrapper must preserve agent scopes, RLS, revocation and deterministic validation.</p>
+      </footer>
     </main>
   );
 }

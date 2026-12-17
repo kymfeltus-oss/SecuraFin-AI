@@ -64,7 +64,7 @@ function EarlyAccessForm(){
     <h1 style={{fontSize:'clamp(36px,7vw,54px)',lineHeight:1.05,letterSpacing:-1.8,margin:'10px 0 14px'}}>Tell us what you’re building.</h1>
     <p style={{fontSize:18,color:'#536274',marginBottom:30}}>This takes about two minutes. No payment is required. We’ll use your answers to qualify the right SecuraFin-AI plan and onboarding path.</p>
 
-    <form onSubmit={submit} style={{display:'grid',gap:20,border:'1px solid #dbe5e8',borderRadius:18,padding:24,background:'#fff'}}>
+    <form data-analytics="early_access_submit" onSubmit={submit} style={{display:'grid',gap:20,border:'1px solid #dbe5e8',borderRadius:18,padding:24,background:'#fff'}}>
       <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:16}}>
         <label style={labelStyle}>Name *<input style={inputStyle} value={form.name} onChange={e=>update('name',e.target.value)} required /></label>
         <label style={labelStyle}>Email *<input style={inputStyle} type="email" value={form.email} onChange={e=>update('email',e.target.value)} required /></label>
