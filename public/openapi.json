@@ -702,6 +702,127 @@
           }
         }
       }
+    },
+    "/billing/plans": {
+      "get": {
+        "summary": "Configured live Stripe plans",
+        "description": "Returns live-mode Stripe price identifiers. Requires the billing:manage project scope.",
+        "security": [
+          {
+            "projectBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Configured plans"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Billing scope required"
+          },
+          "503": {
+            "description": "Live Stripe configuration is incomplete"
+          }
+        }
+      }
+    },
+    "/billing/status": {
+      "get": {
+        "summary": "Project billing status",
+        "security": [
+          {
+            "projectBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current entitlement and subscription status"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Billing scope required"
+          }
+        }
+      }
+    },
+    "/billing/checkout": {
+      "post": {
+        "summary": "Create a live Stripe Checkout session",
+        "security": [
+          {
+            "projectBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["plan", "email"],
+                "properties": {
+                  "plan": {
+                    "type": "string",
+                    "enum": ["developer", "pro", "business", "founding"]
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Live Checkout session created"
+          },
+          "400": {
+            "description": "Invalid plan or email"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Billing scope required"
+          },
+          "503": {
+            "description": "Live Stripe configuration is incomplete"
+          }
+        }
+      }
+    },
+    "/billing/portal": {
+      "post": {
+        "summary": "Create a live Stripe Billing Portal session",
+        "security": [
+          {
+            "projectBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Live Billing Portal session created"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Billing scope required"
+          },
+          "404": {
+            "description": "No Stripe customer exists for this project"
+          },
+          "503": {
+            "description": "Live Stripe configuration is incomplete"
+          }
+        }
+      }
     }
   },
   "components": {

@@ -1,5 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {newKey,newAgentKey,digest,bearer,bearerAgent,need,createInput,updateInput,transitionInput,resolveInput,assertChange,page,readJson,content,tags,state,importance,agentCreateInput,agentKeyInput,changeIntentInput,decideValidation,fingerprint} from '../lib/core.mjs';
+import {plans} from '../lib/billing.mjs';
 const record={slug:'architecture',kind:'architecture',title:'Approved architecture',content:{framework:'Next.js'},reason:'initial approval'};
 const error=(fn,code)=>assert.throws(fn,e=>e.code===code);
 test('project and agent keys are random, hashed and prefix-scoped',()=>{const k=newKey(),a=newAgentKey();assert.notEqual(k,newKey());assert.notEqual(a,newAgentKey());assert.equal(bearer(`Bearer ${k}`),digest(k));assert.equal(bearerAgent(`Bearer ${a}`),digest(a));error(()=>bearer(`Bearer ${a}`),'UNAUTHORIZED');error(()=>bearerAgent(`Bearer ${k}`),'UNAUTHORIZED');});
@@ -24,3 +25,29 @@ test('conflicts, archive and restore rules',()=>{error(()=>assertChange({version
 test('transition rejects extra fields',()=>error(()=>transitionInput({expected_version:1,reason:'x',status:'active'}),'UNKNOWN_FIELD'));
 test('bounded pagination',()=>{assert.equal(page(new URLSearchParams()),25);error(()=>page(new URLSearchParams('limit=101')),'INVALID_LIMIT');error(()=>page(new URLSearchParams('limit=0')),'INVALID_LIMIT');});
 test('body parsing rejects oversized, non-json and malformed payloads',async()=>{const req=(body,type='application/json')=>new Request('http://localhost',{method:'POST',headers:{'content-type':type},body});assert.deepEqual(await readJson(req('{"x":1}')),{x:1});await assert.rejects(readJson(req('x')),e=>e.code==='INVALID_JSON');await assert.rejects(readJson(req('{}','text/plain')),e=>e.code==='UNSUPPORTED_MEDIA_TYPE');await assert.rejects(readJson(req('x'.repeat(66000))),e=>e.code==='BODY_TOO_LARGE');});
+test('billing is live-only and requires all production Stripe settings',()=>{
+  const names=['STRIPE_MODE','STRIPE_SECRET_KEY','STRIPE_WEBHOOK_SECRET','STRIPE_PRICE_DEVELOPER','STRIPE_PRICE_PRO','STRIPE_PRICE_BUSINESS','STRIPE_PRICE_FOUNDING','STRIPE_SUCCESS_URL','STRIPE_CANCEL_URL','STRIPE_PORTAL_RETURN_URL'];
+  const saved=Object.fromEntries(names.map(name=>[name,process.env[name]]));
+  try{
+    process.env.STRIPE_MODE='test';
+    assert.throws(()=>plans(),error=>error.code==='BILLING_NOT_LIVE');
+    process.env.STRIPE_MODE='live';
+    process.env.STRIPE_SECRET_KEY='sk_live_unit_test';
+    process.env.STRIPE_WEBHOOK_SECRET='whsec_unit_test';
+    process.env.STRIPE_PRICE_DEVELOPER='price_developer';
+    process.env.STRIPE_PRICE_PRO='price_pro';
+    process.env.STRIPE_PRICE_BUSINESS='price_business';
+    process.env.STRIPE_PRICE_FOUNDING='price_founding';
+    process.env.STRIPE_SUCCESS_URL='https://example.com/billing/success';
+    process.env.STRIPE_CANCEL_URL='https://example.com/billing/cancel';
+    process.env.STRIPE_PORTAL_RETURN_URL='https://example.com/billing';
+    assert.deepEqual(plans(),{mode:'live',plans:{
+      developer:{mode:'subscription',price_id:'price_developer'},
+      pro:{mode:'subscription',price_id:'price_pro'},
+      business:{mode:'subscription',price_id:'price_business'},
+      founding:{mode:'payment',price_id:'price_founding'}
+    }});
+  } finally {
+    for(const name of names){if(saved[name]===undefined)delete process.env[name];else process.env[name]=saved[name];}
+  }
+});
